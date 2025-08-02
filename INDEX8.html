@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Advanced Stopwatch App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f2027;
+      background: linear-gradient(to right, #2c5364, #203a43, #0f2027);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: start;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    h1 {
+      margin-bottom: 1rem;
+    }
+
+    .stopwatch {
+      font-size: 3rem;
+      font-weight: bold;
+      margin: 1rem 0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    button {
+      padding: 0.8rem 1.5rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #3498db;
+      color: white;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+    }
+
+    .lap-container {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 1rem;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+    }
+
+    .lap {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.5rem 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 1rem;
+    }
+
+    .lap:last-child {
+      border-bottom: none;
+    }
+
+    .no-laps {
+      text-align: center;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>⏱️ Advanced Stopwatch</h1>
+
+  <div class="stopwatch" id="display">00:00:00.000</div>
+
+  <div class="controls">
+    <button onclick="startStop()">Start</button>
+    <button onclick="resetStopwatch()">Reset</button>
+    <button onclick="recordLap()">Lap</button>
+  </div>
+
+  <div class="lap-container" id="lapContainer">
+    <p class="no-laps">No laps recorded</p>
+  </div>
+
+  <script>
+    let startTime, elapsedTime = 0, timerInterval;
+    const display = document.getElementById("display");
+    const lapContainer = document.getElementById("lapContainer");
+
+    function timeToString(time) {
+      let ms = time % 1000;
+      let totalSeconds = Math.floor(time / 1000);
+      let hours = Math.floor(totalSeconds / 3600);
+      let minutes = Math.floor((totalSeconds % 3600) / 60);
+      let seconds = totalSeconds % 60;
+
+      return (
+        (hours < 10 ? "0" + hours : hours) + ":" +
+        (minutes < 10 ? "0" + minutes : minutes) + ":" +
+        (seconds < 10 ? "0" + seconds : seconds) + "." +
+        ms.toString().padStart(3, '0')
+      );
+    }
+
+    function print(txt) {
+      display.innerHTML = txt;
+    }
+
+    function startStop() {
+      if (!timerInterval) {
+        startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(function () {
+          elapsedTime = Date.now() - startTime;
+          print(timeToString(elapsedTime));
+        }, 10);
+        event.target.textContent = "Pause";
+      } else {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        event.target.textContent = "Start";
+      }
+    }
+
+    function resetStopwatch() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      elapsedTime = 0;
+      print("00:00:00.000");
+      document.querySelector(".controls button:first-child").textContent = "Start";
+      lapContainer.innerHTML = '<p class="no-laps">No laps recorded</p>';
+    }
+
+    function recordLap() {
+      if (elapsedTime === 0) return;
+      const lapTime = timeToString(elapsedTime);
+      const now = new Date();
+      const timestamp = now.toLocaleTimeString('en-IN');
+
+      if (lapContainer.querySelector(".no-laps")) {
+        lapContainer.innerHTML = "";
+      }
+
+      const lap = document.createElement("div");
+      lap.className = "lap";
+      lap.innerHTML = `
+        <span>Lap ${lapContainer.children.length + 1}</span>
+        <span>${lapTime}</span>
+        <span>${timestamp}</span>
+      `;
+      lapContainer.prepend(lap);
+    }
+  </script>
+
+</body>
+</html>
